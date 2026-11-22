@@ -1,0 +1,4 @@
+service vendor.sensors-ssc /vendor/bin/hw/android.hardware.sensors-service.ssc
+    class hal
+    user system
+    group system

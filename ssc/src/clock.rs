@@ -1,0 +1,107 @@
+//! Convert sensor core `QTimer` ticks to `CLOCK_BOOTTIME`
+
+/// Boot time in ns of `tick`. `None` if `freq` is 0 or if the result doesn't fit
+#[must_use]
+pub fn boottime_ns(tick: u64, now_tick: u64, now_ns: i64, freq: u64) -> Option<i64> {
+    let ago = i128::from(now_tick).checked_sub(i128::from(tick))?;
+    let ago_ns = ago.checked_mul(1_000_000_000)?.checked_div(i128::from(freq))?;
+    i64::try_from(i128::from(now_ns).checked_sub(ago_ns)?).ok()
+}
+
+/// Counter and `CLOCK_BOOTTIME`, read together
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Now {
+    /// `CNTVCT_EL0`
+    pub tick: u64,
+    /// `CLOCK_BOOTTIME` in ns
+    pub boottime_ns: i64,
+    /// `CNTFRQ_EL0`
+    pub freq: u64,
+}
+
+impl Now {
+    /// Boot time in ns of `tick`
+    #[must_use]
+    pub fn boottime_of(&self, tick: u64) -> Option<i64> {
+        boottime_ns(tick, self.tick, self.boottime_ns, self.freq)
+    }
+}
+
+#[cfg(all(target_arch = "aarch64", any(target_os = "linux", target_os = "android")))]
+mod device {
+    use super::Now;
+    use std::io;
+
+    impl Now {
+        /// Reads both clocks
+        ///
+        /// # Errors
+        /// - OS error: `clock_gettime(CLOCK_BOOTTIME)` failed
+        /// - [`io::ErrorKind::Other`]: boot time in ns doesn't fit an `i64`
+        pub fn read() -> io::Result<Self> {
+            let tick = counter();
+            let mut ts = libc::timespec { tv_sec: 0, tv_nsec: 0 };
+            // SAFETY: `ts` is a valid writable timespec for the duration of the call
+            if unsafe { libc::clock_gettime(libc::CLOCK_BOOTTIME, &raw mut ts) } != 0 {
+                return Err(io::Error::last_os_error());
+            }
+            let sec: i64 = ts.tv_sec;
+            let nsec: i64 = ts.tv_nsec;
+            let boottime_ns = sec
+                .checked_mul(1_000_000_000)
+                .and_then(|ns| ns.checked_add(nsec))
+                .ok_or_else(|| io::Error::other("CLOCK_BOOTTIME out of range"))?;
+            Ok(Self {
+                tick,
+                boottime_ns,
+                freq: frequency(),
+            })
+        }
+    }
+
+    fn counter() -> u64 {
+        let value: u64;
+        // SAFETY: only reads a register the kernel lets EL0 read
+        unsafe { core::arch::asm!("mrs {}, cntvct_el0", out(reg) value, options(nomem, nostack, preserves_flags)) };
+        value
+    }
+
+    fn frequency() -> u64 {
+        let value: u64;
+        // SAFETY: only reads a register EL0 may always read
+        unsafe { core::arch::asm!("mrs {}, cntfrq_el0", out(reg) value, options(nomem, nostack, preserves_flags)) };
+        value
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tick_in_past_is_earlier_by_age() {
+        assert_eq!(
+            boottime_ns(19_199_808, 19_200_000, 5_000_000_000, 19_200_000),
+            Some(4_999_990_000)
+        );
+    }
+
+    #[test]
+    fn tick_after_now_is_later() {
+        assert_eq!(boottime_ns(1_920, 0, 1_000, 19_200_000), Some(101_000));
+    }
+
+    #[test]
+    fn zero_frequency_or_overflow_gives_none() {
+        assert_eq!(boottime_ns(0, 1, 0, 0), None);
+        assert_eq!(boottime_ns(0, u64::MAX, i64::MIN, 1), None);
+    }
+
+    #[cfg(all(target_arch = "aarch64", any(target_os = "linux", target_os = "android")))]
+    #[test]
+    fn reading_now_converts_own_tick_to_own_time() {
+        let now = Now::read().unwrap();
+        assert!(now.freq > 0);
+        assert_eq!(now.boottime_of(now.tick), Some(now.boottime_ns));
+    }
+}

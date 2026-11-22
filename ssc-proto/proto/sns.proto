@@ -1,0 +1,90 @@
+// Sensor core messages
+syntax = "proto2";
+
+package sns;
+
+message Suid {
+  optional fixed64 low = 1;
+  optional fixed64 high = 2;
+}
+
+message ClientRequest {
+  message SuspendConfig {
+    optional int32 processor = 1;
+    optional int32 delivery = 2;
+  }
+  message Request {
+    optional bytes payload = 2;
+  }
+  optional Suid suid = 1;
+  optional fixed32 msg_id = 2;
+  optional SuspendConfig suspend_config = 3;
+  optional Request request = 4;
+}
+
+message SuidRequest {
+  optional string data_type = 1;
+  optional bool register_updates = 2;
+  optional bool default_only = 3;
+}
+
+message SensorConfig {
+  optional float sample_rate = 1;
+}
+
+message ClientEvent {
+  message Event {
+    optional fixed32 msg_id = 1;
+    optional fixed64 timestamp = 2;
+    optional bytes payload = 3;
+  }
+  optional Suid suid = 1;
+  repeated Event events = 2;
+}
+
+message SuidEvent {
+  optional bytes data_type = 1;
+  repeated Suid suid = 2;
+}
+
+message SensorEvent {
+  repeated float data = 1;
+  optional uint64 status = 2;
+}
+
+message DeviceOrientEvent {
+  optional int64 state = 1;
+}
+
+message ErrorEvent {
+  optional uint64 error = 1;
+}
+
+message PhysicalConfigEvent {
+  optional float sample_rate = 1;
+  repeated float range = 3;
+  optional float resolution = 4;
+  optional bytes operation_mode = 5;
+  optional uint64 active_current = 6;
+}
+
+message AttrEvent {
+  repeated Attr attributes = 1;
+}
+
+message Attr {
+  optional int64 attr_id = 1;
+  optional AttrValue value = 2;
+}
+
+message AttrValue {
+  repeated AttrValueData values = 1;
+}
+
+message AttrValueData {
+  optional AttrValue subtype = 1;
+  optional bytes str = 2;
+  optional float flt = 3;
+  optional sfixed64 sint = 4;
+  optional bool boolean = 5;
+}

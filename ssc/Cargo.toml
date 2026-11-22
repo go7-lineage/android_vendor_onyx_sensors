@@ -1,0 +1,16 @@
+[package]
+name = "ssc"
+description = "Client for Qualcomm Snapdragon Sensor Core over QRTR"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+libc = "=0.2.183" # Follows AOSP
+protobuf = "=3.7.2" # Follows AOSP
+ssc-proto = { path = "../ssc-proto" }
+
+[lints]
+workspace = true

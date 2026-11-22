@@ -1,0 +1,70 @@
+prebuilt_etc {
+    name: "hexagonrpcd-root-socinfo",
+    srcs: ["root/socinfo/*"],
+    sub_dir: "hexagonrpcd-root/socinfo",
+    vendor: true,
+}
+
+install_symlink {
+    name: "hexagonrpcd-root-sensors-registry",
+    installed_location: "etc/hexagonrpcd-root/sensors/registry",
+    symlink_target: "/mnt/vendor/persist/sensors/registry/registry",
+    vendor: true,
+}
+
+rust_protobuf {
+    name: "libssc_proto",
+    crate_name: "ssc_proto",
+    protos: ["ssc-proto/proto/sns.proto"],
+    source_stem: "ssc_proto",
+    vendor: true,
+}
+
+rust_library {
+    name: "libssc",
+    crate_name: "ssc",
+    srcs: ["ssc/src/lib.rs"],
+    edition: "2024",
+    rustlibs: [
+        "liblibc",
+        "libprotobuf",
+        "libssc_proto",
+    ],
+    vendor: true,
+    lints: "android",
+    clippy_lints: "android",
+}
+
+rust_binary {
+    name: "android.hardware.sensors-service.ssc",
+    srcs: ["hal/src/main.rs"],
+    edition: "2024",
+    relative_install_path: "hw",
+    init_rc: ["init/sensors-ssc.rc"],
+    vintf_fragments: ["init/sensors-ssc.xml"],
+    vendor: true,
+    prefer_rlib: true,
+    rustlibs: [
+        "android.hardware.sensors-V3-rust",
+        "libbinder_rs",
+        "libfmq_rust",
+        "liblibc",
+        "liblog_rust",
+        "liblogger",
+        "libssc",
+    ],
+    shared_libs: ["libcutils"],
+    lints: "android",
+    clippy_lints: "android",
+}
+
+phony {
+    name: "ssc-sensors",
+    required: [
+        "android.hardware.sensors-service.ssc",
+        "hexagonrpcd",
+        "hexagonrpcd-adsp-sensorspd.rc",
+        "hexagonrpcd-root-sensors-registry",
+        "hexagonrpcd-root-socinfo",
+    ],
+}

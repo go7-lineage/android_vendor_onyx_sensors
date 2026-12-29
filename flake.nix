@@ -145,6 +145,7 @@
           clippy-android = check "clippy-android" "cargo clippy --locked --all-targets --target aarch64-linux-android";
           clippy-musl = check "clippy-musl" "cargo clippy --locked --all-targets --target aarch64-unknown-linux-musl";
           test = check "test" "cargo test --locked";
+          doc = check "doc" "RUSTDOCFLAGS='-D warnings' cargo doc --locked --no-deps --document-private-items";
           coverage = check "coverage" "cargo llvm-cov --locked --fail-under-lines 85";
           fuzz = check "fuzz" "for t in $(cargo fuzz list); do cargo fuzz run -s none $t -- -runs=1000000; done";
           statix = check "statix" "statix check";

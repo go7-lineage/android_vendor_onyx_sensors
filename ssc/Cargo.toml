@@ -9,8 +9,8 @@ repository.workspace = true
 license.workspace = true
 
 [dependencies]
-libc = "=0.2.183" # Follows AOSP
-protobuf = "=3.7.2" # Follows AOSP
+libc = "=0.2.183"                     # Follows AOSP
+protobuf = "=3.7.2"                   # Follows AOSP
 ssc-proto = { path = "../ssc-proto" }
 
 [lints]

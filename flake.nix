@@ -43,6 +43,7 @@
         pkgs.rust-bin.stable."1.93.1".minimal.override {
           extensions = [
             "clippy"
+            "llvm-tools"
             "rustfmt"
           ];
           targets = [
@@ -105,6 +106,7 @@
           packages = [
             (rust pkgs)
             pkgs.cargo-fuzz
+            pkgs.cargo-llvm-cov
           ];
         };
       });
@@ -131,6 +133,7 @@
                 pkgs.buf
                 pkgs.statix
                 pkgs.cargo-fuzz
+                pkgs.cargo-llvm-cov
               ];
               buildPhase = command;
               installPhase = "touch $out";
@@ -142,6 +145,7 @@
           clippy-android = check "clippy-android" "cargo clippy --locked --all-targets --target aarch64-linux-android";
           clippy-musl = check "clippy-musl" "cargo clippy --locked --all-targets --target aarch64-unknown-linux-musl";
           test = check "test" "cargo test --locked";
+          coverage = check "coverage" "cargo llvm-cov --locked --fail-under-lines 85";
           fuzz = check "fuzz" "for t in $(cargo fuzz list); do cargo fuzz run -s none $t -- -runs=1000000; done";
           statix = check "statix" "statix check";
           buf-lint = check "buf-lint" "HOME=$TMPDIR buf lint";

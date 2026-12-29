@@ -145,6 +145,7 @@
           typos = check "typos" "typos --exclude '*.lock' . .github";
           statix = check "statix" "statix check";
           deadnix = check "deadnix" "deadnix --fail";
+          buf-lint = check "buf-lint" "HOME=$TMPDIR buf lint";
         }
       );
     };

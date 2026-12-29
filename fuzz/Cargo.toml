@@ -47,3 +47,10 @@ path = "fuzz_targets/qrtr.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "worker"
+path = "fuzz_targets/worker.rs"
+test = false
+doc = false
+bench = false

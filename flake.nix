@@ -40,6 +40,23 @@
             "aarch64-unknown-linux-musl"
           ];
         };
+      bpfmt =
+        pkgs:
+        pkgs.buildGoModule {
+          pname = "bpfmt";
+          version = "android-17.0.0_r1";
+          src = pkgs.fetchgit {
+            url = "https://android.googlesource.com/platform/build/blueprint";
+            rev = "7f2058de8155b05ea3c3f8317d33bfe732cacf8b";
+            hash = "sha256-NgJfUOpybsBLGeArDPXxsJZj8DXecrMSoLdTEWT+h+8=";
+          };
+          postPatch = ''
+            rm go.work
+            sed -i '/^require (/,/^)/d' go.mod
+          '';
+          subPackages = [ "bpfmt" ];
+          vendorHash = null;
+        };
     in
     {
       devShells = forAll (pkgs: {
@@ -59,6 +76,7 @@
             pkgs.taplo
             pkgs.prettier
             pkgs.libxml2
+            (bpfmt pkgs)
           ];
           text = ''
             cargo fmt
@@ -68,6 +86,7 @@
             taplo fmt Cargo.toml ./*/Cargo.toml clippy.toml rustfmt.toml
             prettier --write '**/*.{md,yml,yaml}'
             find . -name '*.xml' ! -path './target/*' ! -path './.git/*' -exec env XMLLINT_INDENT='    ' xmllint --format --output {} {} \;
+            find . -name '*.bp' ! -path './target/*' ! -path './.git/*' -exec bpfmt -w {} +
           '';
         }
       );
@@ -94,6 +113,7 @@
                 pkgs.taplo
                 pkgs.prettier
                 pkgs.libxml2
+                (bpfmt pkgs)
               ];
               buildPhase = command;
               installPhase = "touch $out";
@@ -108,6 +128,7 @@
           fmt-md = check "fmt-md" "prettier --check '**/*.md'";
           fmt-yaml = check "fmt-yaml" "prettier --check '**/*.{yml,yaml}'";
           fmt-xml = check "fmt-xml" "for f in $(find . -name '*.xml'); do XMLLINT_INDENT='    ' xmllint --format $f | diff -u $f -; done";
+          fmt-bp = check "fmt-bp" "bpfmt -d . && test -z \"$(bpfmt -l .)\"";
           clippy = check "clippy" "cargo clippy --locked --all-targets";
           clippy-android = check "clippy-android" "cargo clippy --locked --all-targets --target aarch64-linux-android";
           clippy-musl = check "clippy-musl" "cargo clippy --locked --all-targets --target aarch64-unknown-linux-musl";

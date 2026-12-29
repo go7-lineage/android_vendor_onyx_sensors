@@ -11,7 +11,11 @@ concurrency:
   cancel-in-progress: true
 jobs:
   check:
-    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-26]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -19,6 +23,7 @@ jobs:
       - name: Check
         run: nix flake check -L --keep-going
       - name: Coverage table
+        if: matrix.os == 'ubuntu-24.04-arm'
         run: |
           {
             echo '```'

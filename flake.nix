@@ -58,6 +58,7 @@
             pkgs.buf
             pkgs.taplo
             pkgs.prettier
+            pkgs.libxml2
           ];
           text = ''
             cargo fmt
@@ -66,6 +67,7 @@
             buf format -w ssc-proto/proto
             taplo fmt Cargo.toml ./*/Cargo.toml clippy.toml rustfmt.toml
             prettier --write '**/*.{md,yml,yaml}'
+            find . -name '*.xml' ! -path './target/*' ! -path './.git/*' -exec env XMLLINT_INDENT='    ' xmllint --format --output {} {} \;
           '';
         }
       );
@@ -91,6 +93,7 @@
                 pkgs.buf
                 pkgs.taplo
                 pkgs.prettier
+                pkgs.libxml2
               ];
               buildPhase = command;
               installPhase = "touch $out";
@@ -104,6 +107,7 @@
           fmt-toml = check "fmt-toml" "taplo fmt --check --diff Cargo.toml ./*/Cargo.toml clippy.toml rustfmt.toml";
           fmt-md = check "fmt-md" "prettier --check '**/*.md'";
           fmt-yaml = check "fmt-yaml" "prettier --check '**/*.{yml,yaml}'";
+          fmt-xml = check "fmt-xml" "for f in $(find . -name '*.xml'); do XMLLINT_INDENT='    ' xmllint --format $f | diff -u $f -; done";
           clippy = check "clippy" "cargo clippy --locked --all-targets";
           clippy-android = check "clippy-android" "cargo clippy --locked --all-targets --target aarch64-linux-android";
           clippy-musl = check "clippy-musl" "cargo clippy --locked --all-targets --target aarch64-unknown-linux-musl";

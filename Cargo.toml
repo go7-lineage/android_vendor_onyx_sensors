@@ -1,5 +1,6 @@
 [workspace]
-members = ["ssc", "ssc-cli", "ssc-proto"]
+members = ["fuzz", "ssc", "ssc-cli", "ssc-proto"]
+default-members = ["ssc", "ssc-cli", "ssc-proto"]
 resolver = "3"
 
 [workspace.package]

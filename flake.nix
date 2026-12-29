@@ -102,7 +102,10 @@
     {
       devShells = forAll (pkgs: {
         default = pkgs.mkShell {
-          packages = [ (rust pkgs) ];
+          packages = [
+            (rust pkgs)
+            pkgs.cargo-fuzz
+          ];
         };
       });
 
@@ -127,6 +130,7 @@
                 rustPlatform.cargoSetupHook
                 pkgs.buf
                 pkgs.statix
+                pkgs.cargo-fuzz
               ];
               buildPhase = command;
               installPhase = "touch $out";
@@ -134,10 +138,11 @@
         in
         {
           fmt = (treefmt pkgs).check self;
-          clippy = check "clippy" "cargo clippy --locked --all-targets";
+          clippy = check "clippy" "cargo clippy --locked --all-targets --workspace";
           clippy-android = check "clippy-android" "cargo clippy --locked --all-targets --target aarch64-linux-android";
           clippy-musl = check "clippy-musl" "cargo clippy --locked --all-targets --target aarch64-unknown-linux-musl";
           test = check "test" "cargo test --locked";
+          fuzz = check "fuzz" "for t in $(cargo fuzz list); do cargo fuzz run -s none $t -- -runs=1000000; done";
           statix = check "statix" "statix check";
           buf-lint = check "buf-lint" "HOME=$TMPDIR buf lint";
         }

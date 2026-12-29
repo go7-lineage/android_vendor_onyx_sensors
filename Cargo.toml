@@ -8,6 +8,7 @@ edition = "2024"
 rust-version = "1.93"
 publish = false
 repository = "https://github.com/go7-lineage/android_vendor_onyx_sensors"
+license = "MIT OR Apache-2.0"
 
 [workspace.lints.rust]
 missing_docs = "deny"

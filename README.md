@@ -18,3 +18,12 @@ Snapdragon Sensor Core HAL for the Boox Go 7
 
 2. In `device.mk`, add `PRODUCT_PACKAGES += ssc-sensors`
 3. In `BoardConfig.mk`, add `BOARD_VENDOR_SEPOLICY_DIRS += vendor/onyx/sensors/sepolicy`
+
+## License
+
+Licensed under either of
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
+- MIT license ([LICENSE-MIT](LICENSE-MIT))
+
+at your option.

@@ -77,8 +77,10 @@
             pkgs.prettier
             pkgs.libxml2
             (bpfmt pkgs)
+            pkgs.typos
           ];
           text = ''
+            typos -w --exclude '*.lock' . .github
             cargo fmt
             rustfmt --edition 2024 hal/src/main.rs
             nixfmt flake.nix
@@ -114,6 +116,7 @@
                 pkgs.prettier
                 pkgs.libxml2
                 (bpfmt pkgs)
+                pkgs.typos
               ];
               buildPhase = command;
               installPhase = "touch $out";
@@ -133,6 +136,7 @@
           clippy-android = check "clippy-android" "cargo clippy --locked --all-targets --target aarch64-linux-android";
           clippy-musl = check "clippy-musl" "cargo clippy --locked --all-targets --target aarch64-unknown-linux-musl";
           test = check "test" "cargo test --locked";
+          typos = check "typos" "typos --exclude '*.lock' . .github";
         }
       );
     };

@@ -18,3 +18,10 @@ jobs:
       - uses: cachix/install-nix-action@v32
       - name: Check
         run: nix flake check -L --keep-going
+      - name: Coverage table
+        run: |
+          {
+            echo '```'
+            nix develop -c cargo llvm-cov --locked 2>/dev/null | sed -n '/^Filename/,$p'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

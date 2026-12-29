@@ -57,6 +57,7 @@
             pkgs.nixfmt
             pkgs.buf
             pkgs.taplo
+            pkgs.prettier
           ];
           text = ''
             cargo fmt
@@ -64,6 +65,7 @@
             nixfmt flake.nix
             buf format -w ssc-proto/proto
             taplo fmt Cargo.toml ./*/Cargo.toml clippy.toml rustfmt.toml
+            prettier --write '**/*.md'
           '';
         }
       );
@@ -88,6 +90,7 @@
                 pkgs.nixfmt
                 pkgs.buf
                 pkgs.taplo
+                pkgs.prettier
               ];
               buildPhase = command;
               installPhase = "touch $out";
@@ -99,6 +102,7 @@
           fmt-nix = check "fmt-nix" "nixfmt --check flake.nix";
           fmt-proto = check "fmt-proto" "HOME=$TMPDIR buf format -d --exit-code ssc-proto/proto";
           fmt-toml = check "fmt-toml" "taplo fmt --check --diff Cargo.toml ./*/Cargo.toml clippy.toml rustfmt.toml";
+          fmt-md = check "fmt-md" "prettier --check '**/*.md'";
           clippy = check "clippy" "cargo clippy --locked --all-targets";
           clippy-android = check "clippy-android" "cargo clippy --locked --all-targets --target aarch64-linux-android";
           clippy-musl = check "clippy-musl" "cargo clippy --locked --all-targets --target aarch64-unknown-linux-musl";

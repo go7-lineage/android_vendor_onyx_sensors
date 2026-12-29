@@ -78,9 +78,13 @@
             pkgs.libxml2
             (bpfmt pkgs)
             pkgs.typos
+            pkgs.statix
+            pkgs.deadnix
           ];
           text = ''
             typos -w --exclude '*.lock' . .github
+            statix fix
+            deadnix --edit
             cargo fmt
             rustfmt --edition 2024 hal/src/main.rs
             nixfmt flake.nix
@@ -117,6 +121,8 @@
                 pkgs.libxml2
                 (bpfmt pkgs)
                 pkgs.typos
+                pkgs.statix
+                pkgs.deadnix
               ];
               buildPhase = command;
               installPhase = "touch $out";
@@ -137,6 +143,8 @@
           clippy-musl = check "clippy-musl" "cargo clippy --locked --all-targets --target aarch64-unknown-linux-musl";
           test = check "test" "cargo test --locked";
           typos = check "typos" "typos --exclude '*.lock' . .github";
+          statix = check "statix" "statix check";
+          deadnix = check "deadnix" "deadnix --fail";
         }
       );
     };
